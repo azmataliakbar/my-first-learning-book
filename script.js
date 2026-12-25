@@ -163,9 +163,15 @@
   function pickVoice(gender) {
     const en = voices.filter((v) => v.lang && v.lang.toLowerCase().indexOf("en") === 0);
     const pool = en.length ? en : voices;
-    if (!pool.length) return null;
+    if (!pool.length) return { voice: null, matched: false };
     const re = gender === "man" ? MALE_HINTS : FEMALE_HINTS;
-    return pool.find((v) => re.test(v.name)) || pool[0];
+    const matched = pool.find((v) => re.test(v.name));
+    if (matched) return { voice: matched, matched: true };
+    if (gender === "man") {
+      const notClearlyFemale = pool.find((v) => !FEMALE_HINTS.test(v.name));
+      if (notClearlyFemale) return { voice: notClearlyFemale, matched: false };
+    }
+    return { voice: pool[0], matched: false };
   }
 
   function estimateMs(text) {
@@ -194,10 +200,12 @@
       (async function () {
         await waitForVoices();
         const u = new SpeechSynthesisUtterance(text);
-        const voice = pickVoice(state.voiceGender);
-        if (voice) u.voice = voice;
+        const selection = pickVoice(state.voiceGender);
+        if (selection.voice) u.voice = selection.voice;
         u.rate = 0.8;
-        u.pitch = 1;
+        // Some mobile engines expose no gender-labelled voices. Give the fallback
+        // selections distinct pitches so MAN does not silently sound identical.
+        u.pitch = selection.matched ? 1 : (state.voiceGender === "man" ? 0.65 : 1.15);
         u.volume = 1;
 
         let done = false;
