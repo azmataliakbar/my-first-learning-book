@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>My First Learning Book — A to J &amp; 1 to 10</title>
+  <meta name="description" content="A colorful, friendly toddler learning app to learn letters A–J and numbers 1–10 with cute pictures, sounds and a helpful pointing arrow." />
+  <link rel="icon" type="image/png" href="assets/images/apple.png" />
+
+  <meta property="og:type" content="website" />
+  <meta property="og:title" content="My First Learning Book — A to J &amp; 1 to 10" />
+  <meta property="og:description" content="A colorful toddler learning app for letters A–J and numbers 1–10." />
+  <meta property="og:image" content="assets/images/apple.png" />
+  <meta name="twitter:card" content="summary" />
+  <meta name="twitter:title" content="My First Learning Book — A to J &amp; 1 to 10" />
+  <meta name="twitter:description" content="A colorful toddler learning app for letters A–J and numbers 1–10." />
+  <meta name="twitter:image" content="assets/images/apple.png" />
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&family=Great+Vibes&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div id="app">
+
+    <!-- ============ WELCOME SCREEN ============ -->
+    <section id="screen-welcome" class="screen welcome">
+      <header class="welcome-head">
+        <h1 class="welcome-title">My First Learning Book</h1>
+        <p class="welcome-subtitle">A to J &amp; 1 to 10</p>
+      </header>
+
+      <div class="welcome-card alphabets-card">
+        <div class="letter-row" aria-label="Alphabet letters A to J">
+          <span>A</span><span>B</span><span>C</span><span>D</span><span>E</span>
+          <span>F</span><span>G</span><span>H</span><span>I</span><span>J</span>
+        </div>
+        <img class="welcome-fruit" src="assets/images/apple.png" alt="Red apple" />
+      </div>
+
+      <div class="welcome-card numbers-card">
+        <div class="number-row" aria-label="Numbers 1 to 10">
+          <span>1</span><span>2</span><span>3</span><span>4</span><span>5</span>
+          <span>6</span><span>7</span><span>8</span><span>9</span><span>10</span>
+        </div>
+        <img class="welcome-fruit" src="assets/images/banana.png" alt="Yellow banana" />
+      </div>
+
+      <img class="welcome-baby" src="assets/images/baby2.png" alt="Cute baby girl" />
+
+      <div class="welcome-actions">
+        <button class="btn btn-big btn-alpha" id="btn-alphabets">LEARN ALPHABETS</button>
+        <button class="btn btn-big btn-num" id="btn-numbers">LEARN NUMBERS</button>
+      </div>
+
+      <div class="welcome-options">
+        <div class="voice-toggle" role="group" aria-label="Voice selection">
+          <button class="btn btn-opt is-active" id="btn-woman" data-voice="woman">WOMAN</button>
+          <button class="btn btn-opt" id="btn-man" data-voice="man">MAN</button>
+        </div>
+        <button class="btn btn-opt" id="btn-sound" aria-pressed="true">SOUND ON</button>
+      </div>
+
+      <footer class="credit">Azmat Ali</footer>
+    </section>
+
+    <!-- ============ LEARNING SCREEN ============ -->
+    <section id="screen-learn" class="screen learn" hidden>
+      <header class="topbar">
+        <button class="btn btn-nav" id="btn-home" aria-label="Home">🏠</button>
+        <div class="mode-switch" role="group" aria-label="Choose letters or numbers">
+          <button class="btn btn-mode is-active" id="btn-mode-alpha">ABC</button>
+          <button class="btn btn-mode" id="btn-mode-num">123</button>
+        </div>
+        <button class="btn btn-nav" id="btn-sound-top" aria-pressed="true" aria-label="Sound on or off">🔊</button>
+      </header>
+
+      <div class="learn-stage" id="learn-stage">
+        <div class="page-title" id="page-title"></div>
+
+        <div class="alpha-layout" id="alpha-layout">
+          <div class="target target-letter" id="target-letter">
+            <span class="big" id="letter-big">A</span>
+            <span class="small" id="letter-small">a</span>
+          </div>
+          <div class="target target-object" id="target-object">
+            <img class="object-img" id="object-img" src="assets/images/apple.png" alt="" />
+            <div class="object-name" id="object-name">APPLE</div>
+          </div>
+        </div>
+
+        <div class="num-layout" id="num-layout" hidden>
+          <div class="target target-number" id="target-number">1</div>
+          <div class="target target-fruits" id="target-fruits">
+            <div class="fruit-grid" id="fruit-grid"></div>
+          </div>
+        </div>
+
+        <div class="arrow" id="arrow" aria-hidden="true">
+          <div class="arrow-bob">
+            <svg viewBox="0 0 80 80">
+              <path d="M40 6 L58 6 L58 30 L74 30 L40 74 L6 30 L22 30 L22 6 Z"
+                    fill="#ff4757" stroke="#ffffff" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/>
+            </svg>
+          </div>
+        </div>
+      </div>
+
+      <div class="controls">
+        <button class="btn btn-nav" id="btn-prev">PREV</button>
+        <button class="btn btn-action btn-play" id="btn-play">PLAY</button>
+        <button class="btn btn-action btn-pause" id="btn-pause">PAUSE</button>
+        <button class="btn btn-action btn-repeat" id="btn-repeat">REPEAT</button>
+        <button class="btn btn-nav" id="btn-next">NEXT</button>
+      </div>
+
+      <div class="voice-switch" role="group" aria-label="Voice selection">
+        <button class="btn btn-opt is-active" id="btn-woman-learn" data-voice="woman">WOMAN</button>
+        <button class="btn btn-opt" id="btn-man-learn" data-voice="man">MAN</button>
+      </div>
+
+      <footer class="credit">Azmat Ali</footer>
+    </section>
+
+    <!-- ============ COMPLETION SCREEN ============ -->
+    <section id="screen-complete" class="screen complete" hidden>
+      <div class="confetti" id="confetti" aria-hidden="true"></div>
+      <div class="complete-card">
+        <div class="complete-emoji" id="complete-emoji">🎉</div>
+        <h2 class="complete-title" id="complete-title">Great job!</h2>
+        <p class="complete-sub" id="complete-sub">You learned them all!</p>
+        <div class="complete-actions">
+          <button class="btn btn-big btn-alpha" id="btn-again">GO AGAIN</button>
+          <button class="btn btn-big btn-num" id="btn-complete-home">HOME</button>
+        </div>
+      </div>
+      <footer class="credit">Azmat Ali</footer>
+    </section>
+
+  </div>
+
+  <script src="script.js"></script>
+</body>
+</html>

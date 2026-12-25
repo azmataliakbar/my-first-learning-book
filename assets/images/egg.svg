@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200" role="img" aria-label="Egg">
+  <ellipse cx="100" cy="178" rx="50" ry="10" fill="rgba(0,0,0,0.10)"/>
+  <path d="M100 36 C 66 36 52 82 52 118 C 52 152 72 172 100 172 C 128 172 148 152 148 118 C 148 82 134 36 100 36 Z" fill="#fff3e0"/>
+  <path d="M62 116 C 58 140 72 160 100 160 C 128 160 142 140 138 116 C 132 132 118 140 100 140 C 82 140 68 132 62 116 Z" fill="#ffe0b2" opacity="0.7"/>
+  <ellipse cx="74" cy="70" rx="12" ry="22" fill="#ffffff" opacity="0.85" transform="rotate(-15 74 70)"/>
+  <circle cx="82" cy="110" r="5.5" fill="#4e342e"/>
+  <circle cx="118" cy="110" r="5.5" fill="#4e342e"/>
+  <circle cx="83.5" cy="111.5" r="2.2" fill="#ffffff"/>
+  <circle cx="119.5" cy="111.5" r="2.2" fill="#ffffff"/>
+  <path d="M92 124 Q100 133 108 124" stroke="#4e342e" stroke-width="3.5" fill="none" stroke-linecap="round"/>
+  <circle cx="70" cy="122" r="6" fill="#ffab91" opacity="0.7"/>
+  <circle cx="130" cy="122" r="6" fill="#ffab91" opacity="0.7"/>
+</svg>
