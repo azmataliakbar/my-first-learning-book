@@ -120,13 +120,40 @@
 
   /* ---------------- Voice system ---------------- */
   let voices = [];
+  let voicesReadyPromise = null;
   function loadVoices() {
     if ("speechSynthesis" in window) {
       voices = window.speechSynthesis.getVoices();
     }
+    return voices;
+  }
+  function waitForVoices() {
+    loadVoices();
+    if (voices.length || !("speechSynthesis" in window)) return Promise.resolve(voices);
+    if (!voicesReadyPromise) {
+      voicesReadyPromise = new Promise((resolve) => {
+        let finished = false;
+        const finish = () => {
+          if (finished) return;
+          finished = true;
+          clearTimeout(timer);
+          window.speechSynthesis.removeEventListener("voiceschanged", onChanged);
+          loadVoices();
+          resolve(voices);
+        };
+        const onChanged = () => {
+          loadVoices();
+          if (voices.length) finish();
+        };
+        const timer = setTimeout(finish, 1800);
+        window.speechSynthesis.addEventListener("voiceschanged", onChanged);
+        onChanged();
+      }).finally(() => { voicesReadyPromise = null; });
+    }
+    return voicesReadyPromise;
   }
   if ("speechSynthesis" in window) {
-    window.speechSynthesis.onvoiceschanged = loadVoices;
+    window.speechSynthesis.addEventListener("voiceschanged", loadVoices);
   }
   loadVoices();
 
@@ -164,21 +191,24 @@
         return;
       }
 
-      const u = new SpeechSynthesisUtterance(text);
-      const voice = pickVoice(state.voiceGender);
-      if (voice) u.voice = voice;
-      u.rate = 0.8;
-      u.pitch = 1;
-      u.volume = 1;
+      (async function () {
+        await waitForVoices();
+        const u = new SpeechSynthesisUtterance(text);
+        const voice = pickVoice(state.voiceGender);
+        if (voice) u.voice = voice;
+        u.rate = 0.8;
+        u.pitch = 1;
+        u.volume = 1;
 
-      let done = false;
-      const once = () => { if (!done) { done = true; finish(); } };
-      u.onend = once;
-      u.onerror = once;
+        let done = false;
+        const once = () => { if (!done) { done = true; finish(); } };
+        u.onend = once;
+        u.onerror = once;
 
-      window.speechSynthesis.cancel();
-      window.speechSynthesis.speak(u);
-      setTimeout(once, estimateMs(text) + 2000);
+        window.speechSynthesis.cancel();
+        window.speechSynthesis.speak(u);
+        setTimeout(once, estimateMs(text) + 2000);
+      })();
     });
   }
 
