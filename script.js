@@ -179,6 +179,37 @@
   }
 
   let activeSpeakResolve = null;
+  let activeAudio = null;
+
+  function voiceClipPath(text) {
+    const slug = text.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
+    return "assets/sounds/voices/man/" + slug + ".wav";
+  }
+
+  function speakWithBrowser(text, finish) {
+    if (!("speechSynthesis" in window)) {
+      setTimeout(finish, estimateMs(text));
+      return;
+    }
+    (async function () {
+      await waitForVoices();
+      const u = new SpeechSynthesisUtterance(text);
+      const selection = pickVoice(state.voiceGender);
+      if (selection.voice) u.voice = selection.voice;
+      u.rate = 0.8;
+      u.pitch = 1;
+      u.volume = 1;
+
+      let done = false;
+      const once = () => { if (!done) { done = true; finish(); } };
+      u.onend = once;
+      u.onerror = once;
+
+      window.speechSynthesis.cancel();
+      window.speechSynthesis.speak(u);
+      setTimeout(once, estimateMs(text) + 2000);
+    })();
+  }
 
   function speak(text) {
     return new Promise((resolve) => {
@@ -192,31 +223,28 @@
         setTimeout(finish, 850);
         return;
       }
-      if (!("speechSynthesis" in window)) {
-        setTimeout(finish, estimateMs(text));
+      if (state.voiceGender === "man") {
+        const audio = new Audio(voiceClipPath(text));
+        activeAudio = audio;
+        let done = false;
+        const finishClip = () => {
+          if (done) return;
+          done = true;
+          if (activeAudio === audio) activeAudio = null;
+          finish();
+        };
+        const fallback = () => {
+          if (done) return;
+          done = true;
+          if (activeAudio === audio) activeAudio = null;
+          speakWithBrowser(text, finish);
+        };
+        audio.onended = finishClip;
+        audio.onerror = fallback;
+        audio.play().catch(fallback);
         return;
       }
-
-      (async function () {
-        await waitForVoices();
-        const u = new SpeechSynthesisUtterance(text);
-        const selection = pickVoice(state.voiceGender);
-        if (selection.voice) u.voice = selection.voice;
-        u.rate = 0.8;
-        // Some mobile engines expose no gender-labelled voices. Give the fallback
-        // selections distinct pitches so MAN does not silently sound identical.
-        u.pitch = selection.matched ? 1 : (state.voiceGender === "man" ? 0.65 : 1.15);
-        u.volume = 1;
-
-        let done = false;
-        const once = () => { if (!done) { done = true; finish(); } };
-        u.onend = once;
-        u.onerror = once;
-
-        window.speechSynthesis.cancel();
-        window.speechSynthesis.speak(u);
-        setTimeout(once, estimateMs(text) + 2000);
-      })();
+      speakWithBrowser(text, finish);
     });
   }
 
@@ -224,6 +252,11 @@
     if (activeSpeakResolve) {
       activeSpeakResolve();
       activeSpeakResolve = null;
+    }
+    if (activeAudio) {
+      activeAudio.pause();
+      activeAudio.currentTime = 0;
+      activeAudio = null;
     }
     if ("speechSynthesis" in window) {
       window.speechSynthesis.cancel();
